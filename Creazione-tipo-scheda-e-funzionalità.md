@@ -45,6 +45,18 @@ Prendi come riferimento la cartella [`exp_board`](../exp_board/) per un progetto
 5. Invia periodicamente i messaggi `HEARTBEAT`/`IO_REPORT` e rispondi a `SCAN_REQUEST`, `IDENTIFY`, `TEST_TOGGLE` come nello
 scheletro fornito.
  
+--
+## 3bis. Come funziona l'assegnazione dinamica dell'ID
+ 
+- Le schede senza ID (ovvero con `NODE_ID_DEFAULT = 0`) inviano periodicamente un frame su `CAN_PROTO_ID_BROADCAST_ADDR_REQ`
+contenente la versione di protocollo e 7 byte del proprio identificativo hardware (derivato dal valore unico dell'MCU).
+- La centrale riceve la richiesta, prova a ricondurla a un UID già conosciuto (`roster_assign_node_id_from_uid()`) e, se serve,
+assegna il primo ID libero. La risposta viene pubblicata come frame broadcast su `CAN_PROTO_ID_BROADCAST_ADDR_ASSIGN` con lo
+stesso UID e il nuovo `node_id`.
+- Al ricevimento del frame di assegnazione, la scheda salva il nuovo ID, pubblica immediatamente `INFO` e `HEARTBEAT` e inizia a
+comportarsi come un nodo normale. In caso di reboot la scheda invierà di nuovo la richiesta ma riceverà lo stesso ID.
+
+ 
 ## 4. Validare l'integrazione
  
 1. Collega la nuova scheda al bus CAN e assicurati che l'ID nodo sia unico.
